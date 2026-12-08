@@ -80,7 +80,7 @@ Chốt 5 ngưỡng **trước khi sinh hoặc xem completion held-out**:
 | min_format_rate | 0.99 | Giữ ít nhất 99% đúng hợp đồng đầu ra; cả hai dev đạt trên 99.8%. |
 | max_family_drop_pass_at_1 | 0.05 | Không cho một họ suy giảm quá 5 điểm; dev không họ nào giảm, vẫn chừa dung sai hữu hạn cho họ mới. |
 
-Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml` và protocol được commit/push trước pha held-out. **Held-out CHƯA ĐO ở thời điểm khóa**; kết luận cuối chỉ lấy từ `results/metrics.json`, không chọn model chỉ từ dev.
+Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml` và protocol được commit/push trước pha held-out. **Held-out CHƯA ĐO ở thời điểm khóa**. Lần gọi sinh đầu dừng ở kiểm hash (chưa sinh completion): ACCEPTANCE trên Windows là CRLF, Git chuẩn hóa LF. Đã chuẩn hóa byte theo Git và tạo lại protocol trước khi sinh held-out, không đổi năm ngưỡng; kết luận cuối chỉ lấy từ `results/metrics.json`, không chọn model chỉ từ dev.
 
 Ví dụ lỗi dev Base: `pack_damage-0300`, sample 0 tính 457×22 sai rồi đáp 8971 thay 9571; `restock-0307` sample 0 dùng phép trừ sai, −34 thay 828; `shortfall-0301` sample 1 đáp 630 thay 198; `three_batches-0300` sample 2 đáp −15 thay 265. Nguồn: `results/dev.json`, `failures_by_family`, và raw cùng ID.
 
