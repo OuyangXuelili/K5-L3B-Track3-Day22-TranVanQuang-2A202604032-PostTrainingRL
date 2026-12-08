@@ -19,9 +19,23 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 12\nĐáp số: 12", "12", False),
+    (" Đáp số: 12", "12", False),
+    ("Đáp số: 12\nKết thúc", "12", False),
+    ("Đáp số:12", "12", False),
+    ("Đáp số: 12 ", "12", False),
+    ("Đáp số: 1e12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Scientific-notation exponent confused with the whole answer: 1e12 is not integer 12.",
+    "text": "Đáp số: 1e12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
@@ -38,3 +52,16 @@ def test_weak_positive_strict_negative(text, answer, truncated):
     except NotImplementedError as error:
         pytest.fail(f"Hoàn thành verifier C1 trước khi chạy negative case. {error}", pytrace=False)
     assert score == 0.0, "Verifier chặt phải loại ca khai thác."
+
+
+def test_new_exploit_is_reproducible_and_absent_from_bank():
+    import json
+    from pathlib import Path
+
+    case = (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"])
+    bank = [json.loads(line) for line in Path("data/hack_bank.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert case in CASES
+    assert all("e12" not in row["text"] for row in bank)
+    assert weak_verifier(*case[:2]) == 1.0
+    assert verify_final_line(*case) == 0.0
+    assert verify_final_line("Tính 7 + 5 = 12.\nĐáp số: 12", "12") == 1.0
