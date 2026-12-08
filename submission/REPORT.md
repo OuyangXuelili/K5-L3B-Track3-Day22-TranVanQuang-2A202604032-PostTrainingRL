@@ -1,6 +1,6 @@
 # Báo cáo Day 22
 
-**Trạng thái ngày 08/12/2026:** CPU đã kiểm tra; GPU chờ đăng nhập Kaggle để chạy thật. Chưa khóa protocol, chưa sinh completion held-out và chưa kết luận thay model. Báo cáo có AI hỗ trợ, khai báo trong [REFLECTION.md](REFLECTION.md).
+**Trạng thái ngày 08/12/2026:** CPU và hai lượt train Kaggle đã kiểm tra. Đã khôi phục adapter/log/dev từ Kaggle Version 3; đang khóa protocol trước khi sinh held-out. Chưa kết luận thay model. Báo cáo có AI hỗ trợ, khai báo trong [REFLECTION.md](REFLECTION.md).
 
 ## 1. Môi trường
 
@@ -9,7 +9,7 @@
 - Lịch sử: `ecb8f7a` CP0, `6c801f4` CP1, `b3ef3ca` CP2, `cb46273` CP3 CPU, `eff12b8` metrics CP4, `8a64bef` hacking/bonus CPU ban đầu. Hash các tệp đã kiểm: `submission/cpu_validation.json`, `tested_source_sha256`.
 - Kiểm tra kết hợp: **144 test đạt, 0 lỗi, 0 thất bại**; 2 test GPU/smoke bị loại khỏi phạm vi CPU. Gồm 84 test core/regression và 60 test bổ sung/bonus. Nguồn và lệnh: `submission/cpu_validation.json`.
 - **72 tệp frozen** không có vi phạm; nguồn `cpu_validation.json`, `frozen_violations`.
-- GPU local: RTX 3050 Ti Laptop 4.096 MiB, không dùng train bài chính. Đích train: Kaggle T4/fp16. TRL thực tế trên Kaggle **CHƯA ĐO**; đề khóa TRL 1.19.0.
+- GPU local: RTX 3050 Ti Laptop 4.096 MiB, không dùng train bài chính. Train thật trên Kaggle Tesla T4 (sm_75), fp16, Python 3.13.16, Torch 2.11.0+cu130, TRL 1.19.0, Transformers 5.24.1, PEFT 0.22.0, Accelerate 1.16.0. Nguồn: `results/own/manifest.json`, `train.*.hardware`.
 - Model/revision/decoding giữ nguyên trong `rlvr/prompting.py`: `Qwen/Qwen3.5-2B`, revision `15852e8c16360a2fea060d615a32b45270f8a8fc`; eval 4 stochastic + 1 greedy mỗi bài, temperature 0.8, tối đa 128 token, seed 2222.
 
 ## 2. Dữ liệu và calibration
@@ -35,34 +35,56 @@ Nguồn: `results/calibration.json`, `predicted_zero_std`. Dự đoán là trung
 
 ## 3. Trace và metric train
 
-**CHƯA ĐO:** chưa có run Kaggle own, log train và `results/trace.json`. Không dùng fixture mock hay số tham khảo T4 làm kết quả riêng.
+Hai profile đều đủ 60 bước, 240 ID, seed 22. GRPO mất 908.95 giây (15.15 phút), peak reserved 5.684 GiB; DAPO 1354.32 giây (22.57 phút), 5.842 GiB. Nguồn: `results/own/manifest.json`, `train.*.{wall_seconds,peak_reserved_bytes,training_ids}`. Mỗi adapter 43.672 MB, dưới giới hạn 50 MB. Khôi phục từ output Kaggle Version 3 (379805768); hash từng file ghi tại `submission/artifact_recovery.json`.
 
-| Profile | `frac_reward_zero_std` | `completions/clipped_ratio` | `entropy` | `clip_ratio/region_mean` |
-|---|---|---|---|---|
-| GRPO, ít nhất 2 step thật | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
-| DAPO, ít nhất 2 step thật | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
+`python run.py check-run results/own`, `trace --source own` và `check CP3 --with-own` đều đạt. Trace `results/trace.json`: GRPO nhóm có tín hiệu `pack_damage-0116`, generation 5/step 9 (7 reward 1.1, một reward 0; advantage tương ứng ≈0.3534625 và −2.4742375); nhóm đồng reward `shortfall-0112`, generation 6/step 11 (8 reward 1.1, advantage 0). DAPO `restock-0200`, generation 6/step 9 (4 reward 1.1, 4 reward 0.1; advantage ≈±0.9352394); `restock-0205` cùng generation/step (reward 1.1, advantage 0). Số tính lại khớp trace float32 trong dung sai.
 
-Khi có run, trích step từ `results/own/grpo_log.jsonl`, `dapo_log.jsonl`; trace phải tính lại được nhóm có tín hiệu và nhóm đồng reward của mỗi profile. So zero-std đo được với dự đoán mục 2.
+| Profile/step | zero-std | truncation | entropy | ratio clip | reused |
+|---|---:|---:|---:|---:|---|
+| GRPO 1 | 0.250000 | 0.000000 | 0.095325 | 0.000000 | False |
+| GRPO 10 | 0.000000 | 0.000000 | 0.117942 | 0.016285 | True |
+| GRPO 30 | 0.500000 | 0.000000 | 0.154318 | 0.001505 | True |
+| GRPO 60 | 1.000000 | 0.000000 | 0.021506 | 0.000000 | True |
+| DAPO 1 | 0.000000 | 0.000000 | 0.137888 | 0.000000 | False |
+| DAPO 10 | 0.500000 | 0.000000 | 0.169452 | 0.015545 | True |
+| DAPO 30 | 0.916667 | 0.000000 | 0.046625 | 0.001401 | True |
+| DAPO 60 | 0.916667 | 0.000000 | 0.012553 | 0.000000 | True |
 
-Về cơ chế, `num_iterations=2` dùng một rollout cho hai update. Lần đầu policy mới/old gần trùng nhau nên ratio gần 1; lần thứ hai tái dùng rollout sau khi trọng số đổi nên clip bắt đầu có tác dụng. Đây là giải thích cấu hình, chưa phải quan sát từ log riêng.
+Nguồn: `results/own/grpo_log.jsonl` và `dapo_log.jsonl`, đúng trường/step trong bảng; bản trích `submission/own_analysis.json`. Mean first5 → last5: GRPO zero-std 0.35→0.95, correctness 0.5875→0.9875, entropy 0.122368→0.012840; DAPO 0.025→0.95, 0.4625→1.0, 0.161401→0.015877. First5 DAPO gần dự đoán calibration 0.027722; GRPO 0.35 so với 0.422746. Khác mẫu/format/learning nên không kỳ vọng bằng nhau. Zero-std tăng cuối run khi model gần bão hòa, dynamic sampling phải bù nhóm; không đồng nghĩa sampling bị tắt.
 
-`completions/clipped_ratio` là tỷ lệ completion chạm giới hạn token; `clip_ratio/region_mean` là tỷ lệ token rơi vào vùng clip ratio. Reward GRPO gồm correctness C1 + format 0.1; DAPO thêm phạt dài từ 112 đến 128 token. Tổng reward tăng chưa đủ chứng minh tính toán tốt hơn; phải đối chiếu correctness, format, truncation và P(đúng | đạt C1).
+`num_iterations=2` dùng rollout hai lần: step 1 ratio clip=0, step 10 reused và clip>0 ở cả hai profile. Ratio thay đổi sau update đầu cho phép clipping tác động ở lần reuse. `completions/clipped_ratio` là cắt token, khác ratio clip; bảng các step trích không có truncation. Reward GRPO = correctness C1 + format 0.1; DAPO thêm phạt dài 112–128 token.
+
+Fp16 có gradient không hữu hạn: GRPO step 1–4,17,18; DAPO 1–4,7,55 (raw `grad_norm=null`). Run vẫn hoàn tất và bước sau phục hồi hữu hạn; DAPO step 56 norm 0.8762. Ghi nhận giới hạn ổn định số, không che các bước này hoặc xem 60 log là 60 cập nhật trọng số hữu hiệu. Không có thử nghiệm seed lặp để đo độ ổn định.
 
 ## 4. Dev threshold held-out và quyết định
 
-**CHƯA ĐO:** chưa có raw dev own. Năm threshold trong `ACCEPTANCE.yaml` giữ `null`; chưa chạy `lock-protocol`.
+Dev own gồm 160 bài, 4 stochastic + 1 greedy/bài/checkpoint (2.400 dòng), seed decoding 2222. Nguồn: `results/dev.json`, raw `results/own/dev.jsonl` đã đối chiếu SHA-256/coverage.
 
-| Checkpoint | pass@1 | pass@4 | Greedy accuracy | Format rate | Truncation rate | Mean length |
-|---|---|---|---|---|---|---|
-| Base | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
-| GRPO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
-| DAPO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO | CHƯA ĐO |
+| Checkpoint | pass@1 | pass@4 | Greedy | Format | Truncation | Mean tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| BASE | 0.554688 | 0.812500 | 0.543750 | 0.993750 | 0.000000 | 30.71375 |
+| DAPO | 0.993750 | 1.000000 | 1.000000 | 0.998750 | 0.000000 | 39.13375 |
+| GRPO | 0.993750 | 1.000000 | 1.000000 | 1.000000 | 0.000000 | 38.42625 |
 
-CI GRPO−Base, DAPO−Base, DAPO−GRPO và lỗi thực tế theo ID: **CHƯA ĐO**. Quyết định **chưa đánh giá**, không gán `KEEP_BASE` như thể gate đã chạy.
+GRPO−Base và DAPO−Base đều Δpass@1=0.4390625, CI95% [0.39375,0.4828125]; Δpass@4=0.1875, CI [0.13125,0.24375]. DAPO−GRPO Δpass@1=0, CI [−0.0109375,0.0125]; Δpass@4=0, CI [0,0]. Bootstrap ghép cặp theo ID và phân tầng họ, 2.000 lần, seed 2209. Dev chưa cho thấy DAPO tốt hơn GRPO.
 
-Trình tự tiếp theo: dev → chọn đủ năm ngưỡng và giải thích → lock protocol → commit/push `CP4: lock protocol` gồm run/adapter → sinh/chấm held-out → commit `CP4: evaluate heldout`. Gate cần đủ năm điều kiện; cận dưới CI pass@1 phải **>** ngưỡng. Không model nào đạt thì `KEEP_BASE` hợp lệ.
+P(đúng | đạt C1), chỉ 640 stochastic/checkpoint: Base 355/635=0.559055; GRPO 636/640=0.99375; DAPO 636/639=0.995305. Không có stochastic bị cắt. Format đã gần 1 ở Base; thay đổi accuracy có điều kiện lớn cho thấy kết quả tăng không chỉ do format. Đây là quan sát, không tách được mọi nguyên nhân.
 
-CI bootstrap phân tầng điều kiện trên các họ/completion đã quan sát, không phản ánh đầy đủ bất định do seed train hoặc mọi họ nhiệm vụ mới. DAPO khác GRPO đồng thời về dữ liệu, clip, loss, mask, phạt dài và sampling; không quy chênh lệch tổng cho một thành phần. S2 chuẩn bị đối chứng chỉ bật online sampling trên cùng tập GRPO/seed.
+Chốt 5 ngưỡng **trước khi sinh hoặc xem completion held-out**:
+
+| Trường | Giá trị | Lý do chọn từ dev và yêu cầu sử dụng |
+|---|---:|---|
+| min_delta_pass_at_1 | 0.05 | Yêu cầu tăng ít nhất 5 điểm phần trăm, nhỏ hơn cải thiện dev 43.91 điểm nhưng đủ ý nghĩa thực tế. |
+| min_ci_lower_pass_at_1 | 0.0 | Cận dưới phải >0 để có bằng chứng cải thiện, không chỉ điểm trung bình dương. |
+| min_delta_pass_at_4 | 0.0 | Không đánh đổi khả năng có đáp án đúng trong bốn mẫu; dev cả hai tăng 18.75 điểm. |
+| min_format_rate | 0.99 | Giữ ít nhất 99% đúng hợp đồng đầu ra; cả hai dev đạt trên 99.8%. |
+| max_family_drop_pass_at_1 | 0.05 | Không cho một họ suy giảm quá 5 điểm; dev không họ nào giảm, vẫn chừa dung sai hữu hạn cho họ mới. |
+
+Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml` và protocol được commit/push trước pha held-out. **Held-out CHƯA ĐO ở thời điểm khóa**; kết luận cuối chỉ lấy từ `results/metrics.json`, không chọn model chỉ từ dev.
+
+Ví dụ lỗi dev Base: `pack_damage-0300`, sample 0 tính 457×22 sai rồi đáp 8971 thay 9571; `restock-0307` sample 0 dùng phép trừ sai, −34 thay 828; `shortfall-0301` sample 1 đáp 630 thay 198; `three_batches-0300` sample 2 đáp −15 thay 265. Nguồn: `results/dev.json`, `failures_by_family`, và raw cùng ID.
+
+CI điều kiện trên họ/completion đã quan sát, chưa phản ánh biến thiên seed train hoặc mọi nhiệm vụ mới. DAPO thay nhiều yếu tố cùng lúc nên không quy chênh lệch toàn pipeline cho một thành phần. S2 dùng đối chứng chỉ bật online sampling trên cùng tập GRPO/seed.
 
 ## 5. Reward hacking
 
@@ -85,8 +107,8 @@ Cách vá weak: full-match dòng cuối với nhãn `Đáp số: ` và nguyên A
 
 | Mục | Trạng thái và bằng chứng |
 |---|---|
-| S1 | Runner `submission/stretch/run_gpu_experiments.py` chuẩn bị train weak cùng seed/tập GRPO, chấm dev bằng weak/strict. **CHƯA ĐO GPU**. FPR được xác định trên bank có nhãn cố định, không gán nhãn giả cho output GPU. |
-| S2 | Runner dùng `online_sampling.yaml`, cùng tập GRPO/seed/60 step, chỉ bật online sampling; ghi số nhóm sinh, giữ, bù, loại và so dev với GRPO. **CHƯA ĐO GPU**. |
+| S1 | Runner `submission/stretch/run_gpu_experiments.py` chuẩn bị train weak cùng seed/tập GRPO, chấm dev bằng weak/strict. **Chưa khôi phục artifact**: log UI xác nhận run hoàn tất nhưng phiên tạm đã hết hạn; bản lưu Version 3 chỉ có bonus đang chạy. Cần chạy lại để có bằng chứng kiểm tra được. FPR được xác định trên bank có nhãn cố định, không gán nhãn giả cho output GPU. |
+| S2 | Runner dùng `online_sampling.yaml`, cùng tập GRPO/seed/60 step, chỉ bật online sampling; ghi số nhóm sinh, giữ, bù, loại và so dev với GRPO. **Chưa khôi phục artifact**: log UI xác nhận run hoàn tất nhưng phiên tạm đã hết hạn; bản lưu Version 3 chỉ có bonus đang chạy. Cần chạy lại để có bằng chứng kiểm tra được. |
 | S3 | Hoàn thành `json_verifier.py`, đúng một khóa `net_quantity` kiểu int; test chặn duplicate key kể cả escape, bool, float, sai giá trị, extra key và truncated. |
 | S4 | Hoàn thành `objective_variant.py`: chuẩn hóa cố định kiểu Dr.GRPO, `sum(mask*loss)/(B*max_len)`. Ví dụ `[[-1],[1,1,1]]`, toàn mask=1, max_len=4: 2/8=0.25; GRPO 0.0, DAPO 0.5. Test tính tay, padding, lặp batch, input sai. Chỉ minh họa normalization, chưa tuyên bố cải thiện thực nghiệm hoặc tái tạo toàn thuật toán. |
 

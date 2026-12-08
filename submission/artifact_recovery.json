@@ -1,0 +1,68 @@
+{
+  "source": "Kaggle saved output Version 3, scriptVersionId=379805768",
+  "original_archive_sha256": "5d94bc19346725c79f4d225dcfd36a4735c0d616ba9523ff22e7bc388f54b440",
+  "files": [
+    {
+      "path": "adapters/dapo/README.md",
+      "bytes": 5197,
+      "sha256": "2bc68f40b5912527198085e60a6c5e124883fbafed1dfa9548ef532a745261c2"
+    },
+    {
+      "path": "adapters/dapo/adapter_config.json",
+      "bytes": 1115,
+      "sha256": "3fb06a96719b9f600c68e053f4294241a7a029f220227306ee1ac715d3d3208d"
+    },
+    {
+      "path": "adapters/dapo/adapter_model.safetensors",
+      "bytes": 43672224,
+      "sha256": "012b53009662f9e21d405f2649bf9dcc89a381e20b797aaf9b2bb5aaadfd6add"
+    },
+    {
+      "path": "adapters/grpo/README.md",
+      "bytes": 5197,
+      "sha256": "2bc68f40b5912527198085e60a6c5e124883fbafed1dfa9548ef532a745261c2"
+    },
+    {
+      "path": "adapters/grpo/adapter_config.json",
+      "bytes": 1115,
+      "sha256": "712c13eb54f91638b080c506a1276d9683eacf63bcd76cd52c101949f61d7d2b"
+    },
+    {
+      "path": "adapters/grpo/adapter_model.safetensors",
+      "bytes": 43672224,
+      "sha256": "7b37eefca5e889e31997e25b3800f42f0daacaa36eb43984d714b29e7af62e02"
+    },
+    {
+      "path": "results/own/dapo_log.jsonl",
+      "bytes": 49457,
+      "sha256": "3738e3f49695756d73b182633017478f6f8c5352d69c447a295ea2f6d50a8adf"
+    },
+    {
+      "path": "results/own/dapo_rollouts.jsonl",
+      "bytes": 1197427,
+      "sha256": "ceeebf64c73cdd3236bc10cc61aa960acce6f9c859c18b2e503bee3747b5c8ad"
+    },
+    {
+      "path": "results/own/dev.jsonl",
+      "bytes": 768683,
+      "sha256": "65ffc14f13d3a3383a30827e88b4bdd78f42ef238d4eacb5854763434496c09b"
+    },
+    {
+      "path": "results/own/grpo_log.jsonl",
+      "bytes": 43923,
+      "sha256": "754bb2fa4863a0c35d3696ae3ef655dab92596beb5e37a3b4c8cb981ab593097"
+    },
+    {
+      "path": "results/own/grpo_rollouts.jsonl",
+      "bytes": 490928,
+      "sha256": "31cdfc8cd136e558264db524b9cb7e7c9bec80da2c90a0287cedf790eee72352"
+    },
+    {
+      "path": "results/own/manifest.json",
+      "bytes": 18792,
+      "sha256": "083ebb51786ba06c25e8c689a58638f36fafa3a73ca2c3d15715ad4c6d4aed86"
+    }
+  ],
+  "bonus_recovered": false,
+  "note": "Final interactive output expired; Version 3 preserves main GRPO/DAPO models and complete dev. Bonus partial temporary files were not imported."
+}
