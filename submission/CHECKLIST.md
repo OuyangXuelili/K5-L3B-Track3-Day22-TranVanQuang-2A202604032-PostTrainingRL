@@ -8,10 +8,10 @@ Ngày rà soát: **08/12/2026**. Làm theo thứ tự dưới đây và chỉ đ
 
 | Hạng mục | Hiện trạng tại lần rà soát này |
 |---|---|
-| Git | Fork public riêng KuanqXol, `origin` trỏ fork mới; repo OuyangXuelili giữ ở `upstream`; đã push code, adapter và hai mốc khóa/đánh giá held-out |
+| Git | Repo nộp OuyangXuelili (public, nhánh `main`); commit tạo từ tài khoản phụ KuanqXol đã chuyển tác giả sang OuyangXuelili; có đủ code, adapter và hai mốc khóa/đánh giá held-out |
 | Code bài tập | Đã hoàn thành 28 hàm/phương thức trong 8 module; 118 test CPU đạt |
 | Regression test | Có 11 negative case; exploit mới là ký hiệu khoa học `1e12` |
-| Threshold | Đã chốt 5 ngưỡng trên dev; protocol portable LF commit `0ab986a` |
+| Threshold | Đã chốt 5 ngưỡng trên dev; protocol portable LF commit `aedb264` |
 | Kết quả CPU/GPU | GRPO và DAPO đủ 60 bước, adapter/log/dev đã tải về repo, check-run/trace/CP3 own đạt; held-out và hacking đã kiểm tra, gate chọn DAPO |
 | Báo cáo | Đủ môi trường, train/trace, dev/held-out, ngưỡng, quyết định và khai báo AI; không nộp bonus |
 | Tự chấm | 81/81 Auto công khai, không có rule_violations; submit-check GPU thành công |
@@ -19,7 +19,7 @@ Ngày rà soát: **08/12/2026**. Làm theo thứ tự dưới đây và chỉ đ
 
 Cấu trúc hồ sơ nộp: `rlvr/` và `student_tests/` chứa code/test; `adapters/{grpo,dapo}/` chứa model; `results/` chứa dữ liệu và toàn bộ bằng chứng GPU; `submission/` chứa báo cáo, phản tư, checklist, `evidence/` và `validation/`.
 
-Đã xác minh trực tiếp trên GitHub: fork public, nhánh `main` có đủ hai adapter và toàn bộ raw/log; commit báo cáo `b1dde39`. `submission/evidence/submission_validation.json` ghi lại kết quả kiểm tra cuối.
+Đã xác minh trực tiếp trên GitHub: fork public, nhánh `main` có đủ hai adapter và toàn bộ raw/log; commit báo cáo `7328e38`. `submission/evidence/submission_validation.json` ghi lại kết quả kiểm tra cuối.
 
 Bằng chứng hiện tại: `submission/evidence/cpu_validation.json`, `results/score_public.json`. Train/dev và khóa protocol đã hoàn thành; held-out và hacking đã kiểm tra, gate chọn DAPO sau khóa. Không nộp bonus; hai run bổ sung đã dừng và phiên GPU đã tắt. LMS do người dùng tự thực hiện sau, theo yêu cầu.
 

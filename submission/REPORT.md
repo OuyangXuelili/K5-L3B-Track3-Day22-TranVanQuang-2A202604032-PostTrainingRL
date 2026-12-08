@@ -4,9 +4,9 @@
 
 ## 1. Môi trường
 
-- Fork: [KuanqXol/PostTrainingRL](https://github.com/KuanqXol/K5-L3B-Track3-Day22-TranVanQuang-2A202604032-PostTrainingRL), public, nhánh `main`. Tên kế thừa fork nguồn; cần đối chiếu họ tên/MSSV với người nộp trước LMS.
+- Repo nộp: [OuyangXuelili/K5-L3B-Track3-Day22-TranVanQuang-2A202604032-PostTrainingRL](https://github.com/OuyangXuelili/K5-L3B-Track3-Day22-TranVanQuang-2A202604032-PostTrainingRL), public, nhánh `main`. Commit trước đây tạo bằng tài khoản phụ KuanqXol của cùng người nộp, đã chuyển tác giả sang OuyangXuelili; hash commit trong báo cáo là hash sau khi chuyển.
 - CPU: Windows, Python **3.12.10**, pytest **8.4.2**, PyYAML **6.0.3**. Nguồn: `results/preflight.json`, `results/data/manifest.json`.
-- Lịch sử: `ecb8f7a` CP0, `6c801f4` CP1, `b3ef3ca` CP2, `cb46273` CP3 CPU, `eff12b8` metrics CP4, `8a64bef` hacking CPU ban đầu. Hash các tệp đã kiểm: `submission/evidence/cpu_validation.json`, `tested_source_sha256`.
+- Lịch sử: `0e17a67` CP0, `2a365dc` CP1, `2f18133` CP2, `0b6c1e8` CP3 CPU, `40764ae` metrics CP4, `18ff7cf` hacking CPU ban đầu. Hash các tệp đã kiểm: `submission/evidence/cpu_validation.json`, `tested_source_sha256`.
 - Kiểm tra kết hợp: **118 test đạt, 0 lỗi, 0 thất bại**; 2 test GPU/smoke bị loại khỏi phạm vi CPU. Gồm 84 test core/regression và 34 test bổ sung. Nguồn và lệnh: `submission/evidence/cpu_validation.json`.
 - **72 tệp frozen** không có vi phạm; nguồn `submission/evidence/cpu_validation.json`, `frozen_violations`.
 - GPU local: RTX 3050 Ti Laptop 4.096 MiB, không dùng train bài chính. Train thật trên Kaggle Tesla T4 (sm_75), fp16, Python 3.13.16, Torch 2.11.0+cu130, TRL 1.19.0, Transformers 5.24.1, PEFT 0.22.0, Accelerate 1.16.0. Nguồn: `results/own/manifest.json`, `train.*.hardware`.
@@ -84,7 +84,7 @@ Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml
 
 ### Held-out sau khóa protocol
 
-Đã sinh sau commit khóa portable `0ab986a`: 200 bài của hai họ mới, 4 stochastic + 1 greedy/bài/checkpoint, tổng 3.000 dòng raw. SHA-256 được kiểm qua manifest, protocol, eval và CP4 own. Nguồn: `results/own/heldout.jsonl`, `results/own/manifest.json`, `results/metrics.json`.
+Đã sinh sau commit khóa portable `aedb264`: 200 bài của hai họ mới, 4 stochastic + 1 greedy/bài/checkpoint, tổng 3.000 dòng raw. SHA-256 được kiểm qua manifest, protocol, eval và CP4 own. Nguồn: `results/own/heldout.jsonl`, `results/own/manifest.json`, `results/metrics.json`.
 
 | Checkpoint | pass@1 | pass@4 | Greedy | Format | Truncation | Mean tokens |
 |---|---:|---:|---:|---:|---:|---:|

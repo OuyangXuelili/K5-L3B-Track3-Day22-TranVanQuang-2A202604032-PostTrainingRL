@@ -41,8 +41,8 @@
   "rule_violations": [],
   "decision": "ACCEPT_DAPO",
   "protocol_sha256": "9955e1a0942eaf252de64172a097bccfcba6341dbc6a3d427bd29e71e48e0c41",
-  "locked_commit": "0ab986a",
-  "heldout_commit": "d80e7ba",
+  "locked_commit": "aedb264",
+  "heldout_commit": "5cc6618",
   "submit_check": "SẴN SÀNG NỘP (không phải điểm chính thức)",
   "user_remaining": [
     "Confirm own name/class/student ID and rename fork if necessary",
