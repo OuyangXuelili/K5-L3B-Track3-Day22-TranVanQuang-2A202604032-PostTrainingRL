@@ -19,6 +19,8 @@ Ngày rà soát: **08/12/2026**. Làm theo thứ tự dưới đây và chỉ đ
 
 Cấu trúc hồ sơ nộp: `rlvr/` và `student_tests/` chứa code/test; `adapters/{grpo,dapo}/` chứa model; `results/` chứa dữ liệu và toàn bộ bằng chứng GPU; `submission/` chứa báo cáo, phản tư, checklist, `evidence/` và `validation/`.
 
+Đã xác minh trực tiếp trên GitHub: fork public, nhánh `main` có đủ hai adapter và toàn bộ raw/log; commit báo cáo `b1dde39`. `submission/evidence/submission_validation.json` ghi lại kết quả kiểm tra cuối.
+
 Bằng chứng hiện tại: `submission/evidence/cpu_validation.json`, `results/score_public.json`. Train/dev và khóa protocol đã hoàn thành; held-out và hacking đã kiểm tra, gate chọn DAPO sau khóa. Không nộp bonus; hai run bổ sung đã dừng và phiên GPU đã tắt. LMS do người dùng tự thực hiện sau, theo yêu cầu.
 
 | Lộ trình | Phạm vi |
@@ -439,8 +441,8 @@ python run.py submit-check --cpu-only
 ### 15.3 Commit push và LMS
 
 - [x] Xem `git status --short`, `git diff` và nội dung staged để chắc chỉ chứa tệp được phép và đầu ra cần nộp.
-- [ ] Commit cuối `CP5: report` gồm báo cáo và điểm tự chấm, rồi push lên `main`.
-- [ ] Mở fork, xác nhận commit cuối và các tệp cần nộp đã xuất hiện; repo vẫn public.
+- [x] Commit cuối `CP5: report` gồm báo cáo và điểm tự chấm, rồi push lên `main`.
+- [x] Mở fork, xác nhận commit cuối và các tệp cần nộp đã xuất hiện; repo vẫn public.
 - [ ] Tự nộp link fork trên LMS bằng tài khoản của mình trước hạn thực tế đã xác nhận.
 - [ ] Kiểm tra LMS ghi nhận bài nộp và lưu bằng chứng xác nhận nộp.
 
