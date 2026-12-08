@@ -64,5 +64,7 @@
     }
   ],
   "bonus_recovered": false,
-  "note": "Final interactive output expired; Version 3 preserves main GRPO/DAPO models and complete dev. Bonus partial temporary files were not imported."
+  "note": "Final interactive output expired; Version 3 preserves main GRPO/DAPO models and complete dev. Bonus partial temporary files were not imported.",
+  "heldout_archive": "t3d22-heldout.zip",
+  "heldout_validated": true
 }

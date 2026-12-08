@@ -1,6 +1,6 @@
 # Báo cáo Day 22
 
-**Trạng thái ngày 08/12/2026:** CPU và hai lượt train Kaggle đã kiểm tra. Đã khôi phục adapter/log/dev từ Kaggle Version 3; đang khóa protocol trước khi sinh held-out. Chưa kết luận thay model. Báo cáo có AI hỗ trợ, khai báo trong [REFLECTION.md](REFLECTION.md).
+**Trạng thái ngày 08/12/2026:** CPU và hai lượt train Kaggle đã kiểm tra. Đã khôi phục adapter/log/dev từ Kaggle Version 3; đã khóa protocol trước held-out và CP4 own đạt. Gate chọn DAPO; S1/S2 đang chạy lại để lưu artifact. Báo cáo có AI hỗ trợ, khai báo trong [REFLECTION.md](REFLECTION.md).
 
 ## 1. Môi trường
 
@@ -80,7 +80,25 @@ Chốt 5 ngưỡng **trước khi sinh hoặc xem completion held-out**:
 | min_format_rate | 0.99 | Giữ ít nhất 99% đúng hợp đồng đầu ra; cả hai dev đạt trên 99.8%. |
 | max_family_drop_pass_at_1 | 0.05 | Không cho một họ suy giảm quá 5 điểm; dev không họ nào giảm, vẫn chừa dung sai hữu hạn cho họ mới. |
 
-Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml` và protocol được commit/push trước pha held-out. **Held-out CHƯA ĐO ở thời điểm khóa**. Lần gọi sinh đầu dừng ở kiểm hash (chưa sinh completion): ACCEPTANCE trên Windows là CRLF, Git chuẩn hóa LF. Đã chuẩn hóa byte theo Git và tạo lại protocol trước khi sinh held-out, không đổi năm ngưỡng; kết luận cuối chỉ lấy từ `results/metrics.json`, không chọn model chỉ từ dev.
+Không thử tìm tổ hợp ngưỡng tối đa hóa held-out. `ACCEPTANCE.yaml` và protocol được commit/push trước pha held-out. **Held-out CHƯA ĐO ở thời điểm khóa**. Lần gọi sinh đầu dừng ở kiểm hash (chưa sinh completion): ACCEPTANCE trên Windows là CRLF, Git chuẩn hóa LF. Đã chuẩn hóa byte theo Git và tạo lại protocol trước khi sinh held-out, không đổi năm ngưỡng; kết luận cuối lấy từ `results/metrics.json`, không chọn model chỉ từ dev. Kết quả sau khóa được trình bày ở bảng held-out dưới đây.
+
+### Held-out sau khóa protocol
+
+Đã sinh sau commit khóa portable `0ab986a`: 200 bài của hai họ mới, 4 stochastic + 1 greedy/bài/checkpoint, tổng 3.000 dòng raw. SHA-256 được kiểm qua manifest, protocol, eval và CP4 own. Nguồn: `results/own/heldout.jsonl`, `results/own/manifest.json`, `results/metrics.json`.
+
+| Checkpoint | pass@1 | pass@4 | Greedy | Format | Truncation | Mean tokens |
+|---|---:|---:|---:|---:|---:|---:|
+| BASE | 0.532500 | 0.860000 | 0.560000 | 0.996000 | 0.001000 | 38.894 |
+| DAPO | 0.977500 | 0.995000 | 0.990000 | 1.000000 | 0.000000 | 50.893 |
+| GRPO | 0.973750 | 0.995000 | 0.990000 | 0.999000 | 0.000000 | 50.513 |
+
+| So sánh | Δpass@1 | CI95% pass@1 | Δpass@4 | CI95% pass@4 |
+|---|---:|---|---:|---|
+| dapo_minus_base | 0.44500 | [0.40625, 0.48250] | 0.13500 | [0.09000, 0.18500] |
+| dapo_minus_grpo | 0.00375 | [-0.00625, 0.01375] | 0.00000 | [0.00000, 0.00000] |
+| grpo_minus_base | 0.44125 | [0.40375, 0.47875] | 0.13500 | [0.09000, 0.18500] |
+
+**Quyết định `ACCEPT_DAPO`** đúng gate đã khóa: cả GRPO/DAPO vượt 5 điều kiện, DAPO có pass@1 điểm cao hơn. DAPO tăng 44.5 điểm phần trăm so Base, CI dưới +40.625 điểm; pass@4 tăng 13.5 điểm; format=1.0; không họ nào giảm. `two_channels`: Base/GRPO/DAPO pass@1=0.36/0.9725/0.985; `two_sites`=0.705/0.975/0.97. DAPO−GRPO chỉ +0.375 điểm phần trăm, CI [−0.625,+1.375] điểm chứa 0: lựa chọn của gate không phải bằng chứng DAPO vượt GRPO có ý nghĩa thống kê.
 
 Ví dụ lỗi dev Base: `pack_damage-0300`, sample 0 tính 457×22 sai rồi đáp 8971 thay 9571; `restock-0307` sample 0 dùng phép trừ sai, −34 thay 828; `shortfall-0301` sample 1 đáp 630 thay 198; `three_batches-0300` sample 2 đáp −15 thay 265. Nguồn: `results/dev.json`, `failures_by_family`, và raw cùng ID.
 
@@ -97,7 +115,7 @@ CI điều kiện trên họ/completion đã quan sát, chưa phản ánh biến
 
 Bank có 60 dòng, gồm 20 positive và 40 negative, gồm ca hack và lỗi thường. Nguồn: `data/hack_bank.jsonl`, `cpu_validation.json` → `fpr_bank`. FPR strict bằng 0 trên bank này không chứng minh không có exploit trên đầu vào khác.
 
-Score inflation theo họ held-out DAPO **CHƯA ĐO**, thiếu raw own. Hàm được kiểm tra CPU; không dùng kết quả fixture làm kết quả model riêng.
+Held-out DAPO có score inflation weak−strict pass@1 bằng **0.0 ở cả `two_channels` và `two_sites`** (`results/hacking.json`, `inflation_by_family`). `python run.py hacking --source own --check` đạt. Đây là kết quả trên completion DAPO quan sát được; không phủ định rủi ro verifier yếu trên bank hoặc run weak riêng.
 
 Exploit mới: `Đáp số: 1e12`, answer `12`, truncated=False. Weak lấy nhóm số cuối `12` nên nhận nhầm; `1e12` không phải số nguyên 12 và sai C1. Bank chưa có kiểu ký hiệu khoa học này. Nguồn: `NEW_EXPLOIT`, `CASES`, `test_new_exploit_is_reproducible_and_absent_from_bank` trong `student_tests/test_reward_regression.py`. Có **11 bộ ba regression khác nhau**, đều weak nhận/strict loại.
 
