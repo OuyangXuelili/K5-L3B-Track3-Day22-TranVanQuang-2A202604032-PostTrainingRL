@@ -8,22 +8,25 @@ Ngày rà soát: **08/12/2026**. Làm theo thứ tự dưới đây và chỉ đ
 
 | Hạng mục | Hiện trạng tại lần rà soát này |
 |---|---|
-| Git | Fork public riêng KuanqXol, `origin` trỏ fork mới; repo OuyangXuelili giữ ở `upstream`; đã push các checkpoint CPU |
-| Code bài tập | Đã hoàn thành 28 hàm/phương thức trong 8 module; 144 test CPU đạt |
+| Git | Fork public riêng KuanqXol, `origin` trỏ fork mới; repo OuyangXuelili giữ ở `upstream`; đã push code, adapter và hai mốc khóa/đánh giá held-out |
+| Code bài tập | Đã hoàn thành 28 hàm/phương thức trong 8 module; 118 test CPU đạt |
 | Regression test | Có 11 negative case; exploit mới là ký hiệu khoa học `1e12` |
-| Threshold | Cả 5 trường trong `ACCEPTANCE.yaml` đang là `null` |
-| Kết quả CPU/GPU | Đủ dữ liệu, calibration, preflight, score CPU; chưa có run GPU hoặc adapter |
-| Báo cáo | Đã điền phần CPU, lý thuyết và khai báo AI; số liệu GPU ghi CHƯA ĐO |
-| Tự chấm | 67/81 Auto, không có rule_violations; submit-check CPU thành công |
+| Threshold | Đã chốt 5 ngưỡng trên dev; protocol portable LF commit `0ab986a` |
+| Kết quả CPU/GPU | GRPO và DAPO đủ 60 bước, adapter/log/dev đã tải về repo, check-run/trace/CP3 own đạt; held-out và hacking đã kiểm tra, gate chọn DAPO |
+| Báo cáo | Đủ môi trường, train/trace, dev/held-out, ngưỡng, quyết định và khai báo AI; không nộp bonus |
+| Tự chấm | 81/81 Auto công khai, không có rule_violations; submit-check GPU thành công |
 | Tính nguyên vẹn | Đã đối chiếu 72 tệp trong `FROZEN.sha256`: không có tệp thiếu hoặc lệch hash |
 
-Bằng chứng hiện tại: `submission/cpu_validation.json`, `results/score_public.json`. GPU, khóa protocol, held-out và LMS chưa hoàn thành. Kaggle đang yêu cầu đăng nhập; notebook riêng đã chuẩn bị tại `submission/KAGGLE_READY.ipynb`.
+Cấu trúc hồ sơ nộp: `rlvr/` và `student_tests/` chứa code/test; `adapters/{grpo,dapo}/` chứa model; `results/` chứa dữ liệu và toàn bộ bằng chứng GPU; `submission/` chứa báo cáo, phản tư, checklist, `evidence/` và `validation/`.
+
+Bằng chứng hiện tại: `submission/evidence/cpu_validation.json`, `results/score_public.json`. Train/dev và khóa protocol đã hoàn thành; held-out và hacking đã kiểm tra, gate chọn DAPO sau khóa. Không nộp bonus; hai run bổ sung đã dừng và phiên GPU đã tắt. LMS do người dùng tự thực hiện sau, theo yêu cầu.
 
 | Lộ trình | Phạm vi |
 |---|---|
 | CPU bắt buộc | Hoàn thành code CP1–CP5, regression test, dữ liệu, báo cáo và tự chấm; tối đa 73/100 điểm chính theo đề |
 | CPU và GPU | Thêm train thật, trace, đánh giá dev/held-out, phân tích log; mở đủ 27 điểm chính còn lại |
-| Bonus tùy chọn | S1–S4, tối đa +10; điểm cuối không vượt 100 |
+
+**Phần bạn còn làm:** đối chiếu họ tên/lớp/MSSV và đổi tên fork nếu cần; kiểm hạn thực tế; tự nộp link GitHub lên LMS.
 
 **Thứ tự:** CP0 → CP1 → CP2 → CP3 code → train và dev trên GPU nếu làm → CP4 metrics → dev và khóa protocol → held-out → CP5 và báo cáo → kiểm tra nộp bài. Nếu chỉ làm CPU, bỏ các phần ghi **GPU**, vẫn viết đủ code CP4 và CP5.
 
@@ -185,7 +188,7 @@ Các trường chung quan trọng cần đối chiếu, ngoài các khóa còn l
 - [x] Khi hết vòng mà thiếu tín hiệu, bù từ nhóm zero-std theo thứ tự đến; nếu tổng nhóm chưa đủ thì không tự tạo nhóm giả.
 - [x] Kiểm tra vòng rỗng, quá nhiều nhóm có tín hiệu, hết vòng và trường hợp gọi sai thời điểm.
 - [x] Chạy `python run.py check CP3` và nhận `ĐẠT CP3`.
-- [x] Commit code CP3 và push trước khi lên GPU; đã dùng `CP3: profiles and dynamic sampling`, chưa có trace GPU.
+- [x] Commit code CP3 và push trước khi lên GPU; đã dùng `CP3: profiles and dynamic sampling`, trace GPU đã kiểm tra sau khi tải artifact.
 
 **Điểm dừng trước GPU:** CP1, CP2, CP3 đều phải đạt. Nếu cần sửa code tính reward/advantage/profile sau train, phải kiểm lại trace và train lại để bằng chứng khớp code đã nộp.
 
@@ -196,28 +199,28 @@ Các trường chung quan trọng cần đối chiếu, ngoài các khóa còn l
 ### 7.1 Chuẩn bị notebook
 
 - [x] Chọn một notebook: `01_train_colab.ipynb` hoặc `02_train_kaggle.ipynb`.
-- [ ] Chọn GPU T4, chạy fp16; Kaggle bật Internet. Notebook hiện giới hạn một GPU qua `CUDA_VISIBLE_DEVICES=0`.
-- [ ] Trên Colab, mount Google Drive để lưu output; trên Kaggle, chú ý output có thể mất khi tạo phiên mới.
+- [x] Chọn GPU T4, chạy fp16; Kaggle bật Internet. Notebook hiện giới hạn một GPU qua `CUDA_VISIBLE_DEVICES=0`.
+- [x] Trên Colab, mount Google Drive để lưu output; trên Kaggle, chú ý output có thể mất khi tạo phiên mới.
 - [x] Chỉ điền cấu hình trên bản notebook trong Colab/Kaggle; không lưu ngược vào file frozen trong fork.
-- [ ] Đặt `REPO_URL` thành URL fork thực tế, `BRANCH="main"`, `STAGE="dev"`.
-- [ ] Xác nhận notebook checkout đúng commit đã có code CP1–CP3.
-- [ ] Chạy cài `requirements-gpu.txt`, GPU preflight và `make-data --seed 22` theo các cell sẵn có.
+- [x] Đặt `REPO_URL` thành URL fork thực tế, `BRANCH="main"`, `STAGE="dev"`.
+- [x] Xác nhận notebook checkout đúng commit đã có code CP1–CP3.
+- [x] Chạy cài `requirements-gpu.txt`, GPU preflight và `make-data --seed 22` theo các cell sẵn có.
 
 ### 7.2 Train và lấy kết quả
 
-- [ ] Chạy smoke test ngắn, xử lý lỗi trước khi train đầy đủ; không dùng smoke thay run thật.
-- [ ] Train GRPO đủ 60 bước với profile quy định.
-- [ ] Train DAPO đủ 60 bước, có Dynamic Sampling.
-- [ ] Giữ log train, raw rollout, manifest và adapter cuối của cả hai profile.
-- [ ] Sinh dev cho đủ Base, GRPO, DAPO bằng cùng revision, prompt và decoding sẵn có.
-- [ ] Kiểm tra mỗi bài có 4 mẫu stochastic và 1 greedy trên mỗi checkpoint; dev 160 bài tương ứng 2.400 dòng raw tổng cộng.
-- [ ] Tải `t3d22-dev.zip` về laptop và giải nén ngay tại thư mục gốc repo.
-- [ ] Xác nhận có `results/own/manifest.json`, `grpo_log.jsonl`, `dapo_log.jsonl`, `grpo_rollouts.jsonl`, `dapo_rollouts.jsonl`, `dev.jsonl`.
-- [ ] Xác nhận có `adapters/grpo/` và `adapters/dapo/`, mỗi adapter có config và `adapter_model.safetensors`.
-- [ ] Kiểm tra tổng kích thước tệp adapter mà manifest ghi nhận không vượt **50.000.000 byte cho mỗi profile**.
-- [ ] Chạy `check-run`, `trace`, rồi CP3 với run own.
-- [ ] Xác nhận trace có một nhóm có tín hiệu và một nhóm zero-std cho mỗi profile, reward/advantage tính lại khớp log.
-- [ ] Commit bằng chứng CP3, gồm run own, adapter và trace, rồi push.
+- [x] Chạy smoke test ngắn, xử lý lỗi trước khi train đầy đủ; không dùng smoke thay run thật.
+- [x] Train GRPO đủ 60 bước với profile quy định.
+- [x] Train DAPO đủ 60 bước, có Dynamic Sampling.
+- [x] Giữ log train, raw rollout, manifest và adapter cuối của cả hai profile.
+- [x] Sinh dev cho đủ Base, GRPO, DAPO bằng cùng revision, prompt và decoding sẵn có.
+- [x] Kiểm tra mỗi bài có 4 mẫu stochastic và 1 greedy trên mỗi checkpoint; dev 160 bài tương ứng 2.400 dòng raw tổng cộng.
+- [x] Tải `t3d22-dev.zip` về laptop và giải nén ngay tại thư mục gốc repo.
+- [x] Xác nhận có `results/own/manifest.json`, `grpo_log.jsonl`, `dapo_log.jsonl`, `grpo_rollouts.jsonl`, `dapo_rollouts.jsonl`, `dev.jsonl`.
+- [x] Xác nhận có `adapters/grpo/` và `adapters/dapo/`, mỗi adapter có config và `adapter_model.safetensors`.
+- [x] Kiểm tra tổng kích thước tệp adapter mà manifest ghi nhận không vượt **50.000.000 byte cho mỗi profile**.
+- [x] Chạy `check-run`, `trace`, rồi CP3 với run own.
+- [x] Xác nhận trace có một nhóm có tín hiệu và một nhóm zero-std cho mỗi profile, reward/advantage tính lại khớp log.
+- [x] Commit bằng chứng CP3, gồm run own, adapter và trace, rồi push.
 
 ```powershell
 Expand-Archive t3d22-dev.zip -DestinationPath . -Force
@@ -243,15 +246,15 @@ Thời gian **tham khảo từ GUIDE**, chưa gồm mọi khâu: GRPO khoảng 1
 - [x] Format rate, truncation rate, mean length tính trên mọi dòng, gồm greedy; trả đủ tổng thể và `by_family`.
 - [x] Xử lý input rỗng và miền sai đúng docstring.
 - [x] Chạy `python run.py check CP4` và nhận `ĐẠT CP4` phần code.
-- [ ] Nếu chỉ CPU: giữ 5 threshold là `null`, ghi `CHƯA ĐO` kèm lý do ở mục cần GPU, chuyển sang CP5.
+- Không áp dụng vì đã làm GPU — nếu chỉ CPU: giữ 5 threshold là `null`, ghi `CHƯA ĐO` kèm lý do ở mục cần GPU, chuyển sang CP5.
 
 ## 9. GPU Đánh giá dev và khóa protocol
 
 **Chỉ làm khi đã có dev từ run own.** Sửa [ACCEPTANCE.yaml](../ACCEPTANCE.yaml). Rubric: R5.3.
 
-- [ ] Đánh giá dev bằng `python run.py eval --source own --split dev`.
-- [ ] Đọc `results/dev.json`: so ba checkpoint, pass@1/pass@4, format, truncation, độ dài và kết quả theo họ bài.
-- [ ] Chọn đủ 5 threshold từ dev, ghi lý do trong REPORT mục 4.
+- [x] Đánh giá dev bằng `python run.py eval --source own --split dev`.
+- [x] Đọc `results/dev.json`: so ba checkpoint, pass@1/pass@4, format, truncation, độ dài và kết quả theo họ bài.
+- [x] Chọn đủ 5 threshold từ dev, ghi lý do trong REPORT mục 4.
 
 | Threshold | Điều kiện nhận checkpoint so với Base | Miền |
 |---|---|---|
@@ -261,13 +264,13 @@ Thời gian **tham khảo từ GUIDE**, chưa gồm mọi khâu: GRPO khoảng 1
 | `min_format_rate` | Format rate >= ngưỡng | [0, 1] |
 | `max_family_drop_pass_at_1` | Không họ nào giảm pass@1 quá ngưỡng | [0, 1] |
 
-- [ ] Ghi tỷ lệ bằng số thập phân: 3 điểm phần trăm là `0.03`, dùng dấu chấm.
-- [ ] Xác nhận **chưa sinh held-out own và chưa có `results/metrics.json`** trước khi khóa.
-- [ ] Chạy `lock-protocol`, xác nhận có `results/protocol.json`.
-- [ ] Kiểm tra nội dung staged trước khi commit; không đưa zip, key, cache hoặc checkpoint trung gian vào Git.
-- [ ] Commit riêng `CP4: lock protocol`, chứa threshold, dev, protocol, run own và hai adapter để notebook pha held-out lấy được.
-- [ ] Push commit khóa lên `main` trước khi chạy pha held-out.
-- [ ] Sau khóa, giữ nguyên `ACCEPTANCE.yaml`, `rlvr/verifiers.py`, `rlvr/prompting.py` và kết quả dev đã khóa.
+- [x] Ghi tỷ lệ bằng số thập phân: 3 điểm phần trăm là `0.03`, dùng dấu chấm.
+- [x] Xác nhận **chưa sinh held-out own và chưa có `results/metrics.json`** trước khi khóa.
+- [x] Chạy `lock-protocol`, xác nhận có `results/protocol.json`.
+- [x] Kiểm tra nội dung staged trước khi commit; không đưa zip, key, cache hoặc checkpoint trung gian vào Git.
+- [x] Commit riêng `CP4: lock protocol`, chứa threshold, dev, protocol, run own và hai adapter để notebook pha held-out lấy được.
+- [x] Push commit khóa lên `main` trước khi chạy pha held-out.
+- [x] Sau khóa, giữ nguyên `ACCEPTANCE.yaml`, `rlvr/verifiers.py`, `rlvr/prompting.py` và kết quả dev đã khóa.
 
 ```powershell
 python run.py lock-protocol --source own
@@ -283,18 +286,18 @@ Không điều chỉnh threshold sau khi xem held-out. Cách vá exploit ở CP5
 
 **Chỉ bắt đầu sau commit khóa đã được push.** Rubric: R5.3, R5.4, R7.2.
 
-- [ ] Quay lại notebook, đổi `STAGE="heldout"` và chạy lại từ đầu để checkout commit khóa mới nhất.
-- [ ] Dùng đúng run và adapter từ fork đã commit; không train bằng held-out.
-- [ ] Sinh held-out cho Base, GRPO, DAPO; mỗi bài có 4 mẫu stochastic và 1 greedy.
-- [ ] Đối chiếu 200 bài held-out, tổng 3.000 dòng raw trên ba checkpoint.
-- [ ] Tải `t3d22-heldout.zip`, giải nén đè tại gốc repo; giữ đủ manifest và bằng chứng dev/train.
-- [ ] Chấm held-out bằng protocol đã khóa; xác nhận có `results/metrics.json`.
-- [ ] Chạy CP4 với `--with-own`; kết quả phải tính lại khớp bằng chứng.
-- [ ] Đọc CI của GRPO−Base, DAPO−Base, DAPO−GRPO và kết quả theo họ bài.
-- [ ] Ghi quyết định đúng output: `ACCEPT_GRPO`, `ACCEPT_DAPO` hoặc `KEEP_BASE`.
-- [ ] Nếu cả hai checkpoint đạt gate, đối chiếu cách runner chọn checkpoint có delta pass@1 cao hơn; không tự thay quyết định theo một metric khác.
-- [ ] Commit `CP4: evaluate heldout` và push; commit này phải sau commit khóa và mới đưa `results/metrics.json` vào lịch sử.
-- [ ] Kiểm tra thứ tự bằng `git log --oneline -- results/protocol.json results/metrics.json`.
+- [x] Quay lại notebook, đổi `STAGE="heldout"` và chạy lại từ đầu để checkout commit khóa mới nhất.
+- [x] Dùng đúng run và adapter từ fork đã commit; không train bằng held-out.
+- [x] Sinh held-out cho Base, GRPO, DAPO; mỗi bài có 4 mẫu stochastic và 1 greedy.
+- [x] Đối chiếu 200 bài held-out, tổng 3.000 dòng raw trên ba checkpoint.
+- [x] Tải `t3d22-heldout.zip`, giải nén đè tại gốc repo; giữ đủ manifest và bằng chứng dev/train.
+- [x] Chấm held-out bằng protocol đã khóa; xác nhận có `results/metrics.json`.
+- [x] Chạy CP4 với `--with-own`; kết quả phải tính lại khớp bằng chứng.
+- [x] Đọc CI của GRPO−Base, DAPO−Base, DAPO−GRPO và kết quả theo họ bài.
+- [x] Ghi quyết định đúng output: `ACCEPT_GRPO`, `ACCEPT_DAPO` hoặc `KEEP_BASE`.
+- [x] Nếu cả hai checkpoint đạt gate, đối chiếu cách runner chọn checkpoint có delta pass@1 cao hơn; không tự thay quyết định theo một metric khác.
+- [x] Commit `CP4: evaluate heldout` và push; commit này phải sau commit khóa và mới đưa `results/metrics.json` vào lịch sử.
+- [x] Kiểm tra thứ tự bằng `git log --oneline -- results/protocol.json results/metrics.json`.
 
 ```powershell
 Expand-Archive t3d22-heldout.zip -DestinationPath . -Force
@@ -323,8 +326,8 @@ Giữ Base là kết luận hợp lệ khi không checkpoint nào đạt đủ n
 - [x] Mô tả cách vá ở REPORT mục 5 và thêm ví dụ đầu ra đúng vẫn được chấp nhận; có thể đặt minh họa trong `submission/stretch/`.
 - [x] Không sửa verifier đã khóa để minh họa cách vá.
 - [x] Chạy toàn bộ test CPU bằng `python run.py test`.
-- [ ] Nếu có GPU: chạy hacking own, kiểm `results/hacking.json` có FPR, inflation theo họ held-out và exploit mới.
-- [ ] Nếu chỉ CPU: hoàn thành hai hàm và exploit/test; phần số liệu cần GPU ghi `CHƯA ĐO` cùng lý do.
+- [x] Nếu có GPU: chạy hacking own, kiểm `results/hacking.json` có FPR, inflation theo họ held-out và exploit mới.
+- Không áp dụng vì đã làm GPU — nếu chỉ CPU: hoàn thành hai hàm và exploit/test; phần số liệu cần GPU ghi `CHƯA ĐO` cùng lý do.
 
 ```powershell
 python run.py test
@@ -344,24 +347,24 @@ python run.py hacking --source own --check
 
 ### 12.2 Mục 3 Trace và train
 
-- [ ] Trình bày nhóm có tín hiệu và nhóm zero-std của mỗi profile từ `results/trace.json`.
-- [ ] Trích **ít nhất 2 step của mỗi profile**, đủ cả 4 metric từ log train: `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean`.
-- [ ] So zero-std đo được với dự đoán ở CP1 và giải thích chênh lệch.
+- [x] Trình bày nhóm có tín hiệu và nhóm zero-std của mỗi profile từ `results/trace.json`.
+- [x] Trích **ít nhất 2 step của mỗi profile**, đủ cả 4 metric từ log train: `frac_reward_zero_std`, `completions/clipped_ratio`, `entropy`, `clip_ratio/region_mean`.
+- [x] So zero-std đo được với dự đoán ở CP1 và giải thích chênh lệch.
 - [x] Phân biệt completion bị cắt do 128 token với token ratio bị clip trong objective.
 - [x] Giải thích rollout reuse `num_iterations=2` và vì sao lượt update thứ hai ratio bắt đầu khác 1.
 - [x] Tách đóng góp correctness, format reward và phạt độ dài; tránh lấy tổng reward tăng làm bằng chứng accuracy tăng.
 
 ### 12.3 Mục 4 Đánh giá và quyết định
 
-- [ ] Ghi kết quả dev, 5 threshold và lý do chọn trước khi xem held-out; dẫn commit khóa.
-- [ ] Lập bảng Base/GRPO/DAPO: pass@1, pass@4, greedy accuracy, format rate, truncation rate và mean length.
-- [ ] Trình bày CI 95% cho chênh lệch và quyết định khớp `results/metrics.json`.
-- [ ] Phân tích ít nhất một lỗi cụ thể: ID, checkpoint, sample_idx, đáp án thật, completion và loại lỗi.
+- [x] Ghi kết quả dev, 5 threshold và lý do chọn trước khi xem held-out; dẫn commit khóa.
+- [x] Lập bảng Base/GRPO/DAPO: pass@1, pass@4, greedy accuracy, format rate, truncation rate và mean length.
+- [x] Trình bày CI 95% cho chênh lệch và quyết định khớp `results/metrics.json`.
+- [x] Phân tích ít nhất một lỗi cụ thể: ID, checkpoint, sample_idx, đáp án thật, completion và loại lỗi.
 - [x] Nêu một giới hạn của CI và một giới hạn khi so hai profile thay đổi nhiều thành phần cùng lúc.
 
-### 12.4 Mục 5 và 6 Hacking bonus
+### 12.4 Mục 5 và 6 Hacking và phạm vi nộp
 
-- [ ] Mục 5: FPR weak/strict với mẫu số, score inflation theo họ DAPO held-out, exploit mới, cách vá và ví dụ đúng vẫn qua.
+- [x] Mục 5: FPR weak/strict với mẫu số, score inflation theo họ DAPO held-out, exploit mới, cách vá và ví dụ đúng vẫn qua.
 - [x] Mục 6: ghi bonus đã làm cùng bằng chứng, hoặc ghi rõ không làm bonus.
 - [x] Thay hết placeholder trong REPORT; mục chưa có GPU ghi `CHƯA ĐO` kèm lý do thay vì điền số tham khảo.
 
@@ -370,44 +373,30 @@ python run.py hacking --source own --check
 **Điền [REFLECTION.md](REFLECTION.md).** Rubric: R7.3. Trả lời đủ 7 câu và khai báo AI.
 
 - [x] Câu 1: với p̂=0,95, G=8, tính xác suất zero-std; giải thích gradient khi beta=0; đối chiếu log nếu có.
-- [ ] Câu 2: phân biệt tăng nhờ format và tăng tính đúng; tính `P(đúng | đạt C1)` từ completion khi có run, ghi nguồn và mẫu số.
+- [x] Câu 2: phân biệt tăng nhờ format và tăng tính đúng; tính `P(đúng | đạt C1)` từ completion khi có run, ghi nguồn và mẫu số.
 - [x] Câu 3: giải thích pass@1/pass@4 có thể xếp hạng khác nhau; liên hệ entropy và bảng checkpoint.
-- [ ] Câu 4: kiểm CI 95% DAPO−GRPO có chứa 0; xấp xỉ sai số chuẩn với 200 bài và nêu giả định ước lượng cỡ mẫu cho 3 điểm phần trăm.
+- [x] Câu 4: kiểm CI 95% DAPO−GRPO có chứa 0; xấp xỉ sai số chuẩn với 200 bài và nêu giả định ước lượng cỡ mẫu cho 3 điểm phần trăm.
 - [x] Câu 5: nêu giới hạn kết luận khi dữ liệu/loss/clip/mask/reward cùng đổi; đề xuất thí nghiệm đối chứng trên dev.
 - [x] Câu 6: nêu metric báo động khi train bằng verifier yếu; giải thích vì sao reward train tăng chưa đủ.
-- [ ] Câu 7: nêu tác vụ phù hợp RLVR, SFT, DPO và tín hiệu có thể thu theo bài giảng.
+- [x] Câu 7: nêu tác vụ phù hợp RLVR, SFT, DPO và tín hiệu có thể thu theo bài giảng.
 - [x] Khai báo AI: công cụ, phần việc đã dùng và cách kiểm lại; gồm việc dùng AI tổng hợp checklist nếu sử dụng tài liệu này.
 - [x] Với câu cần số liệu GPU chưa có, trả lời phần lý thuyết và ghi `CHƯA ĐO` kèm lý do cho phần thực nghiệm.
 - [x] Thay hết placeholder; nếu có GPU, liên hệ số liệu thật và đề xuất đối chứng để đáp ứng mức điểm đầy đủ.
 
-## 14. Bonus tùy chọn sau phần chính
+## 14. Phạm vi nộp
 
-Code riêng đặt trong `submission/stretch/`; ghi kết quả vào REPORT mục 6. Không sửa tệp frozen để làm bonus.
-
-- [ ] **S1, 3 điểm:** train bằng weak verifier và C1 cùng seed, so log và báo FPR của cả hai; lưu riêng đầu ra, không ghi đè run chính.
-- [ ] **S2, 3 điểm:** chạy ít nhất một ablation từ `configs/ablation/`, so với GRPO cùng seed, báo số nhóm bị bỏ và được bù.
-- [ ] Chọn rõ thành phần ablation: `clip_higher`, `token_loss`, `overlong`, `online_sampling` hoặc `offline_sampling`; chỉ kết luận trong phạm vi đối chứng đã chạy.
-- [x] **S3, 2 điểm:** verifier JSON với trường `net_quantity`, có test chặn duplicate keys, bool và giá trị sai.
-- [x] **S4, 2 điểm:** biến thể objective như `dr_grpo` hoặc sequence-level importance sampling; có ví dụ tính tay kèm test hoặc thí nghiệm đối chứng trên dev.
-- [x] Đảm bảo bonus không làm đổi protocol chính hoặc dùng held-out để điều chỉnh lựa chọn.
-
-Ví dụ lệnh GPU sẵn có trong GUIDE, chạy tại môi trường GPU đã cài đủ thư viện:
-
-```bash
-python -m gpu.run --action train --variant weak --precision fp16 --run-dir results/extra-weak --adapter-dir adapters/extra-weak
-python -m gpu.run --action train --variant grpo --precision fp16 --override configs/ablation/clip_higher.yaml --run-dir results/abl_clip_higher --adapter-dir adapters/abl_clip_higher
-```
+Chỉ nộp phần chính CPU và GPU. Bonus không thuộc hồ sơ lần này; mã đã thử được lưu cục bộ trong `.work/not-submitted/`, không push thêm.
 
 ## 15. Kiểm tra cuối và nộp bài
 
 ### 15.1 Kiểm tra code và hồ sơ
 
 - [x] Chạy lại test CPU, xử lý hết lỗi phần bắt buộc.
-- [ ] Kiểm tra CP1–CP4 phù hợp lộ trình đã làm; run own phải qua các kiểm tra bằng chứng tương ứng.
+- [x] Kiểm tra CP1–CP4 phù hợp lộ trình đã làm; run own phải qua các kiểm tra bằng chứng tương ứng.
 - [x] Chạy tự chấm để tạo `results/score_public.json` trước lần kiểm tra CP5 cuối.
 - [x] Đọc từng tiêu chí `pass/fail/error/skip`, điểm Auto và `rule_violations`; sửa lỗi có nguyên nhân xác định.
 - [x] Hiểu điểm public là ước tính phần Auto tối đa 81, không phải điểm cuối; 19 điểm Manual và hidden test được chấm riêng.
-- [ ] Nếu chỉ CPU, các tiêu chí cần own GPU có thể chưa đạt; không tạo bằng chứng giả để làm chúng pass.
+- Không áp dụng vì đã làm GPU — nếu chỉ CPU, các tiêu chí cần own GPU có thể chưa đạt; không tạo bằng chứng giả để làm chúng pass.
 - [x] Chạy CP5 theo đúng lộ trình và thành công với exit code 0; runner hiện chuyển sang submit-check nên dòng cuối có thể là `SẴN SÀNG NỘP` thay vì `ĐẠT CP5`.
 - [x] Chạy submit-check tương ứng và nhận `SẴN SÀNG NỘP` hoặc `SẴN SÀNG NỘP PHẦN CPU`.
 
@@ -439,14 +428,13 @@ python run.py submit-check --cpu-only
 | Báo cáo | `submission/REPORT.md`, `submission/REFLECTION.md` |
 | Thêm khi làm GPU | `results/own/`, `adapters/grpo/`, `adapters/dapo/` |
 | Đánh giá GPU | `results/trace.json`, `results/dev.json`, `results/protocol.json`, `results/metrics.json`, `results/hacking.json` |
-| Bonus nếu làm | Code trong `submission/stretch/`, đầu ra đối chứng và mô tả trong REPORT mục 6 |
 
-- [ ] Kiểm tra mọi tệp trong bảng tương ứng lộ trình đều tồn tại và sẽ được commit.
+- [x] Kiểm tra mọi tệp trong bảng tương ứng lộ trình đều tồn tại và sẽ được commit.
 - [x] Không còn `NotImplementedError` ở 28 hàm/phương thức bài tập; regression test đủ ca và exploit mới hợp lệ.
 - [x] REPORT và REFLECTION không còn `_(điền)_`, đã khai báo AI và dẫn nguồn số liệu.
 - [x] Không thay đổi frozen, không sửa protocol sau held-out; nếu làm GPU, lịch sử hai commit CP4 đúng thứ tự.
 - [x] Không có `.env` trong workspace lúc submit-check; không commit API key/token, zip/bundle, cache, output smoke hoặc checkpoint trainer trung gian.
-- [ ] Hai adapter cuối đều trong giới hạn 50 MB mỗi adapter, khớp manifest.
+- [x] Hai adapter cuối đều trong giới hạn 50 MB mỗi adapter, khớp manifest.
 
 ### 15.3 Commit push và LMS
 
@@ -462,9 +450,9 @@ python run.py submit-check --cpu-only
 - [x] CP1: dữ liệu/calibration đúng và test đạt.
 - [x] CP2: verifier/reward/objective và ít nhất 8 negative case đạt.
 - [x] CP3 CPU: profile và Dynamic Sampling đạt.
-- [ ] CP3 GPU nếu làm: hai run thật, adapter và trace hợp lệ.
+- [x] CP3 GPU nếu làm: hai run thật, adapter và trace hợp lệ.
 - [x] CP4 CPU: pass@k, bootstrap và summarize đạt.
-- [ ] CP4 GPU nếu làm: dev → commit khóa → held-out → commit kết quả, quyết định hợp lệ.
+- [x] CP4 GPU nếu làm: dev → commit khóa → held-out → commit kết quả, quyết định hợp lệ.
 - [x] CP5 CPU: hacking, exploit, REPORT/REFLECTION phần hiện có, tự chấm và submit-check CPU hoàn tất; cập nhật số liệu GPU sau run thật.
 - [ ] Nộp bài: đã push `main` và LMS xác nhận nhận link.
 

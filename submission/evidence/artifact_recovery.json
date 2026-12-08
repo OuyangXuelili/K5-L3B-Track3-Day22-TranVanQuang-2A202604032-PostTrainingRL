@@ -63,8 +63,7 @@
       "sha256": "083ebb51786ba06c25e8c689a58638f36fafa3a73ca2c3d15715ad4c6d4aed86"
     }
   ],
-  "bonus_recovered": false,
-  "note": "Final interactive output expired; Version 3 preserves main GRPO/DAPO models and complete dev. Bonus partial temporary files were not imported.",
+  "note": "Recovered main GRPO/DAPO models and complete dev from Kaggle saved Version 3; heldout downloaded separately after committed protocol.",
   "heldout_archive": "t3d22-heldout.zip",
   "heldout_validated": true
 }

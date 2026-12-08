@@ -1,0 +1,51 @@
+{
+  "scope": "Main CPU/GPU submission; bonus excluded",
+  "validated_at": "2026-12-08T15:06:48+00:00",
+  "required_files_present": [
+    "results/preflight.json",
+    "results/calibration.json",
+    "results/data/manifest.json",
+    "results/own/manifest.json",
+    "results/own/dev.jsonl",
+    "results/own/heldout.jsonl",
+    "results/trace.json",
+    "results/dev.json",
+    "results/protocol.json",
+    "results/metrics.json",
+    "results/hacking.json",
+    "results/score_public.json",
+    "submission/REPORT.md",
+    "submission/REFLECTION.md",
+    "submission/CHECKLIST.md"
+  ],
+  "adapter_directory_bytes": {
+    "grpo": 43678536,
+    "dapo": 43678536
+  },
+  "training_steps": {
+    "grpo": 60,
+    "dapo": 60
+  },
+  "raw_rows": {
+    "dev": 2400,
+    "heldout": 3000
+  },
+  "cpu_tests": {
+    "passed": 118,
+    "deselected_gpu_smoke": 2
+  },
+  "frozen_files": 72,
+  "frozen_violations": [],
+  "public_auto_points": 81,
+  "public_auto_max": 81,
+  "rule_violations": [],
+  "decision": "ACCEPT_DAPO",
+  "protocol_sha256": "9955e1a0942eaf252de64172a097bccfcba6341dbc6a3d427bd29e71e48e0c41",
+  "locked_commit": "0ab986a",
+  "heldout_commit": "d80e7ba",
+  "submit_check": "SẴN SÀNG NỘP (không phải điểm chính thức)",
+  "user_remaining": [
+    "Confirm own name/class/student ID and rename fork if necessary",
+    "Confirm LMS deadline and personally submit repository link"
+  ]
+}
