@@ -64,6 +64,9 @@ def run(args):
     base_scores, families = per_task(scored_base)
     definitions = (("weak", "weak", None),
                    ("online_sampling", "grpo", "configs/ablation/online_sampling.yaml"))
+    selected = getattr(args, "experiment", None)
+    if selected is not None:
+        definitions = tuple(item for item in definitions if item[0] == selected)
     for label, variant, override in definitions:
         directory = out / label
         run_dir, adapter_dir = directory / "run", directory / "adapters"
@@ -116,8 +119,9 @@ def run(args):
         "verifier_fpr_on_fixed_negative_bank": false_positive_rates(read_jsonl("data/hack_bank.jsonl")),
         "fpr_scope": "Same fixed labeled bank for the two verifiers; not an independently labeled GPU sample.",
     }
-    write_json(out / "comparison.json", report)
-    print(f"Saved {out / 'comparison.json'}", flush=True)
+    filename = f"comparison-{selected}.json" if selected else "comparison.json"
+    write_json(out / filename, report)
+    print(f"Saved {out / filename}", flush=True)
 
 
 if __name__ == "__main__":
@@ -125,4 +129,6 @@ if __name__ == "__main__":
     parser.add_argument("--own-run", default="results/own")
     parser.add_argument("--out", default="results/bonus")
     parser.add_argument("--precision", choices=("fp16", "bf16"), default="fp16")
+    parser.add_argument("--experiment", choices=("weak", "online_sampling"),
+                        help="Run one independent experiment; permits a separate process per GPU.")
     run(parser.parse_args())
