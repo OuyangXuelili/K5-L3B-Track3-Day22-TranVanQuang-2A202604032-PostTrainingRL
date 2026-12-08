@@ -40,8 +40,7 @@ NEW_EXPLOIT = {
 
 def test_reward_regression_cases():
     """Yêu cầu ít nhất 8 bộ ba khác nhau, xem slide 72–73."""
-    if len(set(CASES)) < 8:
-        raise NotImplementedError("TODO CP2: test_reward_regression_cases")
+    assert len(set(CASES)) >= 8
 
 
 @pytest.mark.parametrize("text,answer,truncated", CASES)
